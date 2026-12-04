@@ -1,0 +1,469 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage[labelfont=bf,font=small,skip=6pt]{caption}
+\usepackage{setspace}
+\usepackage[round,authoryear]{natbib}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\onehalfspacing
+\setlength{\parskip}{3pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\tabnote}[1]{\par\vspace{3pt}{\footnotesize\setstretch{1.0}\leftskip0pt\rightskip0pt\parfillskip0pt plus1fil\relax\noindent #1\par}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\vech}{vech}
+\newcommand{\dd}{\mathrm{d}}
+
+\title{\textbf{Net of the Short End: Identifying Stock--Bond Comovement by Exclusion at Macroeconomic Announcements}\thanks{This paper is based on my BSc thesis at Bocconi University, supervised by Andrea Beltratti, whom I thank. The research reported here is my own; an AI system (Claude, Anthropic) was used to assist in condensing and editing the text and in writing and running the code for the estimates of Section~\ref{sec:results}. The event calendar, the inference by year, the split by the zero lower bound and the two-year extension are new to this paper. Current affiliation: Universit\`a degli Studi di Milano, \texttt{francesco.demarte@studenti.unimi.it}. Code: \url{https://github.com/francescodemarte/net-of-the-short-end}; the intraday data are licensed from Refinitiv and Databento and cannot be redistributed.}}
+\author{Francesco De Marte\\[2pt]{\normalsize Bocconi University}}
+\date{December 2026\\[2pt]{\small Working paper. Preliminary; comments welcome.}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\setstretch{1.15}\noindent At macroeconomic announcements stock and bond futures respond to more than one common source. Assuming two, I identify the direction in their plane that leaves the second and third federal funds futures unchanged, and study the comovement of stocks and the bond that it generates. The covariance along that direction is point-identified together with its sign; the ratio of the two responses is set-identified, within Frisch bounds on the purged covariance, and adding short-rate contracts does not narrow the set. On 543 announcement windows around FOMC, CPI and employment releases from 2010 to 2025, with inference that resamples calendar years and adjusts for multiple cells, the sign of the covariance cannot be established at the 5\% level in any cell. The closest case is that of employment releases during the years of the zero lower bound (adjusted $p$-value 0.061), a split chosen after earlier results had been seen. A detection threshold computed from the estimated standard errors shows how little the sample can say: a purged correlation between 0.4 and 0.7 in absolute value would be needed in four cells, and in the other two no correlation would be enough.
+\end{abstract}
+
+\noindent\textbf{JEL classification:} G12, G14, E43, C38.\quad \textbf{Keywords:} stock--bond comovement, macroeconomic announcements, high-frequency identification, partial identification, zero lower bound.
+
+\newpage
+\setcounter{page}{1}
+
+\section{Introduction}\label{sec:intro}
+
+Stocks and bonds sometimes move together and sometimes in opposite directions, and the sign of their relation changes over time \citep{BaeleBekaertInghelbrecht2010,CampbellPfluegerViceira2020}. Whether the comovement exceeds what present value implies is an old question \citep{ShillerBeltratti1992}; \citet{Duffee2023}, using revisions in survey forecasts as a proxy for macroeconomic news, finds that such news matters for it but that neither inflation-centred nor real-rate-centred models account for how. At macroeconomic announcements the question takes a sharper form, because the two markets react within minutes to the same release, and the reaction mixes two things: the revision of the expected path of short rates, which reprices both assets through discounting, and everything else the release reveals. This paper asks what the comovement of stocks and bonds is once the part that passes through near-term short-rate expectations is set aside, and how much of an answer the data can give.
+
+Existing approaches fix the decomposition in ways that announcement data support poorly, for reasons set out in Section~\ref{sec:problem}. Identification through heteroskedasticity \citep{Rigobon2003,RigobonSack2004} needs uncorrelated shocks whose variances alone change between announcement and control windows. \citet{NagelXu2024} obtain the part of the stock market's response to monetary policy news that is due to the yield curve from the whole term structure and from dividend futures; the intraday data of this paper contain three federal funds contracts and the two- and ten-year note futures. \citet{KroenckeSchmelingSchrimpf2021} and \citet{BoehmKroner2024} extract a component of asset prices orthogonal to risk-free rate surprises, the latter by heteroskedasticity, at FOMC announcements and in point-identified form. \citet{CieslakPang2021} identify monetary, growth and risk-premium news from stock returns and Treasury yield changes at a daily frequency, and apply the identification to FOMC and macroeconomic announcements.
+
+The approach taken here is an exclusion restriction. Among the directions of the plane spanned by two common sources, it looks for the one that leaves the second and third federal funds futures unchanged, and measures what that direction does to stocks and to the bond. Two objects are of interest. The first is the covariance it generates between the two returns, $k$, which is point-identified together with its sign. The second is the ratio of its loadings on equity and on the bond,
+\begin{equation}\label{eq:beta}
+\beta^{*} = \frac{a_e}{a_b},
+\end{equation}
+the percentage change in the equity future per percentage change in the bond future along that direction: a hedge ratio of equity against the bond for a shock that does not move near-term rate expectations. Unlike $k$, $\beta^{*}$ does not depend on how large the shocks are, and it is not point-identified. With diagonal idiosyncratic covariance its sign and a scale factor are identified and its position within a sharp interval is not. The indeterminacy is one-dimensional and involves only the loadings and the idiosyncratic variances of stocks and the bond; further short-rate contracts carry no information on either and leave it unchanged. The identified set is the bound of \citet{Frisch1934} applied to the covariance block that remains after the rate-active source has been purged.
+
+The application covers 543 announcement windows around FOMC, CPI and employment releases between 2010 and 2025, in six cells defined by the class of announcement and by the sign of the stock--bond correlation over the preceding quarter. Inference resamples calendar years, corrects the bootstrap standard error for their small number, refers the statistics to a $t$ distribution with as many degrees of freedom as the years allow, and adjusts for multiplicity with the procedure of \citet{Holm1979}. I call a sign determined when $k = 0$ is rejected at the 5\% level after that adjustment. No sign is determined, in the six cells or in the subcells obtained by splitting each cell at the zero lower bound. The closest case is that of employment releases in the negative regime during the years of the zero lower bound: on 73 releases the purged correlation is $-0.64$ and the adjusted $p$-value is 0.061. The figure depends on choices that could have been made otherwise, from 0.033 to 0.094 across the families and corrections reported below, and the split itself was chosen after the results of the thesis; the inference was fixed after estimates on an earlier version of the sample. Given the estimated standard errors, a purged correlation of 0.40 to 0.66 in absolute value would be needed for a sign to be determined in four cells, and more than one, which is impossible, in two of the three positive-regime cells, which span seven and eight years.
+
+The paper claims no new statistical tool. The algebra is that of Spearman's one-factor model, the set is Frisch's bound in the form of \citet{KlepperLeamer1984}, the identification argument is that of factor analysis with two indicators \citep{AndersonRubin1956}, and the specification test is a vanishing tetrad. In the language of measurement-error models, $k$ is a partial covariance of the two returns given a latent factor measured by two error-ridden proxies, and what remains is a one-factor model with two indicators. The result is standard; what the paper adds is its statement for this design, which says what a richer data set would need in order to deliver a point, and an application whose negative outcome is reported in full. The design is closest to three lines of work. \citet{GurkaynakSackSwanson2005} separate a target from a path factor at FOMC announcements by a zero restriction on the current-month futures rate; the restriction here has the same form, a zero loading on short-rate futures, and is also used at macroeconomic releases, where \citet{GurkaynakKisacikogluWright2020} show that asset prices respond to a latent factor beyond the headline surprise. \citet{JarocinskiKaradi2020} separate monetary policy from central bank information shocks by the sign of the comovement of interest rates and stock prices; here the direction is fixed by an exclusion restriction that can be tested. And in structural VARs identified through heteroskedasticity a set arises when the variances of several shocks change in proportion \citep{BacchiocchiBastianinKitagawaMirto2024}; here it arises from leaving the idiosyncratic variances free.
+
+The excluded block covers one to three months of the expected rate path, or two years in the extension, and the direction has zero loading on that stretch only. The results rest on second moments; higher moments can identify more when the sources are independent and non-Gaussian \citep{Reiersol1950,EricksonWhited2002}, which I do not pursue. That there are two common sources and that the idiosyncratic components of stocks and the bond are uncorrelated are assumptions, the first testable only weakly and the second not at all. Sections~\ref{sec:problem} and~\ref{sec:exclusion} set out the identification, Section~\ref{sec:data} the data and Section~\ref{sec:results} the results; Section~\ref{sec:disc} concludes.
+
+
+\section{The identification problem}\label{sec:problem}
+
+Let $x_n \in \mathbb{R}^{d}$ collect the returns of a set of assets over a window of fixed width around announcement $n$. The first two coordinates are the return on an equity index future, $r_e$, and on a ten-year Treasury note future, $r_b$; the remaining $d_F = d - 2$ coordinates, the block $F$, are changes in short-rate futures. Write $Y = \{e, b\}$, and $x_Y$, $a_Y$ and so on for the sub-vectors with those two coordinates. Two common sources load on these series,
+\begin{equation}\label{eq:factor}
+x_n = A s_n + u_n, \qquad A \in \mathbb{R}^{d \times 2}, \qquad \Var(s_n) = \Omega, \qquad \Var(u_n) = \Psi \text{ diagonal},
+\end{equation}
+with $s_n$ and $u_n$ uncorrelated, so that $\Sigma = A\Omega A^{T} + \Psi$. The model makes two assumptions. The first is that the common sources are two. The second is that $\Psi$ is diagonal, and in particular that the idiosyncratic components of stocks and the bond are uncorrelated, $\psi_{eb} = 0$. Without it, a source that loads only on $e$ and $b$ could not be distinguished from correlated idiosyncratic noise, and not even the sign of the comovement it generates would be identified; this is why the identification conditions of factor analysis ask for at least three non-zero loadings per factor \citep{AndersonRubin1956}. Diagonality also rules out noise common to the short-rate contracts alone, a point to which Section~\ref{sec:spec} returns. Beyond diagonality $\Psi$ is unrestricted.
+
+The number of sources cannot be settled with these data. With the four series of the baseline (stocks, the bond and two federal funds contracts), a two-factor model with free idiosyncratic variances has more free parameters than moments; adding the first federal funds contract would leave one degree of freedom under two factors and none to test three. What is known about announcement windows supports more than one source, without singling out two: \citet{CieslakSchrimpf2019} argue that central bank communications frequently carry non-monetary news alongside news about policy, and \citet{LiTodorovZhang2024}, testing the rank of the jump in the covariance matrix of the yield curve at FOMC announcements, find a single factor before the financial crisis of 2007--2009 and a higher dimension afterwards. The assumption matters for one of the two objects only. If several sources left the short-rate block unchanged, $k$ in \eqref{eq:purged} below would still be the covariance they generate jointly, but $\beta^{*}$ would no longer be a single ratio and the set \eqref{eq:set} would not apply. The same holds when a cell pools periods in which the loadings differ.
+
+Why not use the existing approaches? Identification through heteroskedasticity recovers the columns of $A$ from the change in the covariance matrix between announcement and control windows if the sources are uncorrelated and their variances change in different proportions; otherwise any rotation of $A$ reproduces the same moments. It also requires the idiosyncratic variances to be the same in the two kinds of window, which cannot be checked: the variances of the four series are between 6 and 81 times larger in event than in control windows, and nothing in the data says how the increase is divided between common and idiosyncratic parts. Subtracting a rate component built from the curve fixes the rotation by theory instead. The rate component of equity is a discounted sum of forward-rate changes, dominated by long maturities, and in the baseline data the curve is observed only up to the third federal funds contract. With the unobserved tail set to zero, and taking the heteroskedasticity estimate of the response at face value, the construction captures about a fifth of the response of equity to that contract at FOMC announcements and less than a tenth at CPI releases (Table~\ref{tab:trunc} in Appendix~\ref{app:tables}).
+
+\section{Identification by exclusion}\label{sec:exclusion}
+
+\subsection{The excluded direction}
+
+The object of interest is the direction, within the column space of $A$, that does not load on the short-rate block. Assume $\rank(A) = 2$. The direction exists and is unique up to scale if and only if
+\begin{equation}\label{eq:rank}
+\rank(A_F) = 1,
+\end{equation}
+where $A_F$ collects the rows of $A$ for the block~$F$. Under \eqref{eq:rank} the sources can be rotated so that
+\begin{equation}\label{eq:reparam}
+A = [\,a \;\; m\,], \quad a = (a_e, a_b, 0, \ldots, 0)^{T}, \quad m = (m_e, m_b, q^{T})^{T}, \quad q \in \mathbb{R}^{d_F},
+\end{equation}
+and the parameter of interest is $\beta^{*} = a_e/a_b$ in \eqref{eq:beta}, defined when $a_b \neq 0$. The first source does not move the short-rate futures; the second, the rate-active source, does. Returns are in per cent, so $\beta^{*} = -1$ means that the excluded source moves the equity future up by one per cent for every one per cent fall in the bond future.
+
+\subsection{What the off-diagonal moments identify}
+
+Because $\Psi$ is diagonal, every off-diagonal entry of $\Sigma$ is free of it. Write
+\begin{equation}
+\Omega = \begin{pmatrix} \alpha & \gamma \\ \gamma & \delta \end{pmatrix}, \qquad h_y = \gamma a_y + \delta m_y, \qquad \pi_y = \frac{h_y}{\sqrt{\delta}}, \qquad y \in Y,
+\end{equation}
+with $h = (h_e, h_b)^{T}$, so that $\pi_y^2$ is the contribution of the rate-active source to the variance of $y$. In the baseline the block $F$ holds the second and third federal funds contracts, $f_2$ and $f_3$, and with $\sigma_{f_2 f_3} \neq 0$
+\begin{equation}\label{eq:triads}
+\pi_y^2 = \frac{\sigma_{y f_2}\,\sigma_{y f_3}}{\sigma_{f_2 f_3}}, \qquad \overline{\pi_e \pi_b} = \frac{\sigma_{e f_2}\sigma_{b f_3} + \sigma_{e f_3}\sigma_{b f_2}}{2\,\sigma_{f_2 f_3}},
+\end{equation}
+which are the triads of Spearman's one-factor model \citep{Spearman1904}. Under \eqref{eq:rank} the two terms in the numerator of $\overline{\pi_e \pi_b}$ are equal, and the product can also be computed as
+\begin{equation}\label{eq:pepb}
+\pi_e \pi_b = \sgn\!\left(\overline{\pi_e \pi_b}\right) \sqrt{\pi_e^2\, \pi_b^2},
+\end{equation}
+which imposes the restriction and requires both $\pi_e^2$ and $\pi_b^2$ to be non-negative. I use the symmetrised form, which is always defined, for the tests of the sign, and the restricted form for the identified sets. Subtracting the contribution so identified from the block $Y$ leaves
+\begin{equation}\label{eq:purged}
+\begin{pmatrix} R_e & k \\ k & R_b \end{pmatrix} \equiv \Sigma_{YY} - \frac{h h^{T}}{\delta} = \kappa\, a_Y a_Y^{T} + \operatorname{diag}(\psi_e, \psi_b), \qquad \kappa = \alpha - \frac{\gamma^2}{\delta} \geq 0,
+\end{equation}
+so that $R_e = \kappa a_e^2 + \psi_e$, $R_b = \kappa a_b^2 + \psi_b$ and $k = \kappa a_e a_b$. The matrix in \eqref{eq:purged} is the covariance of $x_Y$ net of its linear projection on the rate-active source, which is latent: the projection on the observed futures would be contaminated by their idiosyncratic variances, and the triads avoid that by using off-diagonal moments only. The off-diagonal entry $k$ is identified; the diagonal entries contain the unknown idiosyncratic variances and are not separately informative about $a$. Correlation between the two sources does no harm, because $\kappa$ is the variance of the excluded source conditional on the rate-active one.
+
+\subsection{The identification failure}
+
+\begin{proposition}\label{prop:deficiency}
+Let \eqref{eq:factor}, \eqref{eq:rank} and \eqref{eq:reparam} hold with $\Omega$ positive definite, normalised to $\Omega = I$; $a_e a_b \neq 0$; at least two non-zero entries in $q$; and $(m_e, m_b) \neq 0$. Let $\theta$ collect $a_e$, $a_b$, $m_e$, $m_b$, $q$ and the $d$ idiosyncratic variances. For every $d_F \geq 2$, the Jacobian of $\theta \mapsto \vech \Sigma(\theta)$ has rank deficiency exactly one; its null direction has non-zero components only on $(a_e, a_b, \psi_e, \psi_b)$, and $\beta^{*}$ varies along it.
+\end{proposition}
+
+\begin{corollary}\label{cor:width}
+No increase in the number of short-rate contracts identifies $\beta^{*}$. The number of testable equality restrictions is the number of moments less the rank of the Jacobian,
+\begin{equation}
+\tfrac12(d_F+2)(d_F+3) - (5 + 2d_F) = \tfrac12\left(d_F^2 + d_F - 4\right),
+\end{equation}
+which is one with $d_F = 2$, the tetrad of Section~\ref{sec:inference}, and four with $d_F = 3$.
+\end{corollary}
+
+The proof, in Appendix~\ref{app:proofs}, rests on one observation: no moment involving the block $F$ depends on $a$. The moments of $F$ and its cross-moments with $Y$ determine $q$, $m$ and the idiosyncratic variances of $F$, and what remains are three moments of the block $Y$ in four unknowns. Adding contracts adds moments about the rate-active source and none about the excluded one. What would identify $\beta^{*}$ is a further series that responds to the excluded source with an idiosyncratic component uncorrelated with the others.
+
+\subsection{The identified set}
+
+The direction along which the model is undetermined is constrained by the non-negativity of the two idiosyncratic variances in \eqref{eq:purged}. For $k \neq 0$ this gives
+\begin{equation}\label{eq:set}
+\sgn(\beta^{*}) = \sgn(k), \qquad \frac{|k|}{R_b} \;\leq\; |\beta^{*}| \;\leq\; \frac{R_e}{|k|},
+\end{equation}
+and the set is sharp: every value inside it reproduces $\Sigma$ with non-negative idiosyncratic variances. The two endpoints are the slope of the regression of $r_e$ on $r_b$ and the inverse slope of the reverse regression, computed on the purged covariances; they are the bounds of \citet{Frisch1934} in the form of \citet{KlepperLeamer1984}. Write
+\begin{equation}
+\tilde\eta \equiv \frac{k}{\sqrt{R_e R_b}}, \qquad \eta \equiv |\tilde\eta| \in (0,1],
+\end{equation}
+the correlation of the purged block and its absolute value. Then
+\begin{equation}\label{eq:omega}
+\beta^{*} = \sgn(k)\sqrt{\frac{R_e}{R_b}}\;\omega, \qquad \omega \in [\eta,\, \eta^{-1}],
+\end{equation}
+so that the sign and the scale factor $\sqrt{R_e/R_b}$ are identified while the position $\omega$ is not, within an interval of multiplicative width $\eta^{-2}$. The scale factor is the ratio of the residual standard deviations of the two returns, idiosyncratic parts included; it locates the set and says nothing about the excluded source by itself.
+
+\subsection{Specification test and inference}\label{sec:inference}
+
+The rank condition \eqref{eq:rank} is overidentifying when $d_F \geq 2$. With two contracts it implies that the determinant of the $2\times 2$ block $\Sigma_{YF}$ vanishes,
+\begin{equation}\label{eq:tetrad}
+\tau = \sigma_{e f_2}\sigma_{b f_3} - \sigma_{e f_3}\sigma_{b f_2} = 0,
+\end{equation}
+which is Spearman's vanishing tetrad. The converse does not hold: the tetrad is also zero when one of the two assets has no covariance with either contract, whatever the rank of $A_F$, so the test has little content in a cell where a row of $\Sigma_{YF}$ is close to zero.
+
+Sampling uncertainty comes from 2,000 bootstrap replications that resample calendar years with all the announcement windows in each, for every statistic in the paper. Resampling years allows for dependence within a year, from the persistence of the regimes to the two FOMC windows of the same day, but it leaves few clusters: sixteen years in the negative regime and between seven and nine in the positive one. Two adjustments follow. The bootstrap variance of a statistic that averages over $G$ clusters is, to first order, $(G-1)/G$ times the usual unbiased estimate, so I multiply the bootstrap standard error by $\sqrt{G/(G-1)}$. And tests referred to the normal distribution over-reject with few clusters \citep{CameronGelbachMiller2008}, so I refer the $t$-statistic of $\hat k$ to a $t$ distribution with $G - 1$ degrees of freedom. That is the reference which \citet{IbragimovMuller2010} justify for a $t$-test on estimates computed group by group; here it is an approximation, since the statistic rests on a bootstrap standard error, and the outcome under the normal reference is reported alongside. With few years and an extreme one among them the standard deviation of the replications can be unstable, so I also report the standard error implied by their interquartile range. The adjustment of \citet{Holm1979} is applied within families of hypotheses: the six cells, the subcells of Section~\ref{sec:zlb} that can be estimated and, for the checks of Section~\ref{sec:twoyear}, again the six cells. A sign is called determined when $k = 0$ is rejected at the 5\% level after the adjustment; the word identified is kept for the population statements of this section.
+
+These tests have limits that I do not resolve. The years are unbalanced and not independent: the positive regime consists of two episodes and so do the years of the zero lower bound, so the effective number of clusters is below the nominal one. The wild cluster bootstrap studied by \citet{CameronGelbachMiller2008} is defined for regression residuals and is not implemented for the ratios of moments used here, and no simulation establishes the size and power of the procedure in this design. As a gauge of precision I report a detection threshold for each cell: the smallest $|k|$ that would be rejected at the first step of the Holm procedure given the estimated standard error, divided by $\sqrt{\hat R_e \hat R_b}$ so as to read as a purged correlation. It holds the standard error and the residual variances at their estimates; it describes precision and is not a power calculation.
+
+The estimated endpoints of the set are not confidence endpoints. A confidence interval for $\beta^{*}$ in the sense of \citet{ImbensManski2004}, computed on $\log|\beta^{*}|$, conditions on the sign of $k$. I report it only where the sign is determined, which in this sample is nowhere, and the tables below give the estimated sets alone.
+
+The inferential choices of this section were written down on 4 December 2026, before any estimate on the present sample was computed, and the specification is in the replication files. They were not made blind: estimates on an earlier version of the sample, built on a different event calendar, had been seen, and the present sample differs from that one in about one employment window out of six. Three things were added after a reading of the draft and are outside that specification: the detection thresholds, the resampling of years instead of announcements for the shares and the tetrad of Table~\ref{tab:diag}, and the alternative family of subcells mentioned in Section~\ref{sec:zlb}.
+
+\section{Data and design}\label{sec:data}
+
+The data are one-minute futures prices from Refinitiv Tick History between January 2010 and December 2025, at the midpoint between bid and ask: the E-mini S\&P 500 future for equity, the ten-year Treasury note future for the bond, and the federal funds futures for the first three months. The two-year Treasury note future of Section~\ref{sec:twoyear} comes from Databento (CME Globex), from 6 June 2010; on the event and control windows of the ten-year contract the two vendors agree, with a correlation of 0.999. Returns are log differences in per cent; for the federal funds futures the change is that of the implied rate, in percentage points. The exclusion uses the second and third contracts. The first is left out because part of its contract month has already elapsed at the announcement, so that its loading depends on the days remaining in the month. Contracts on rates between three months and two years are not part of the data used here.
+
+CPI and employment releases (the Employment Situation report with its nonfarm payrolls figure, NFP in the tables) are at 8:30 New York time, on the release dates recorded by ALFRED, the archival database of the Federal Reserve Bank of St.\ Louis. FOMC statements and press conferences are timed as published by the Federal Reserve and enter as separate windows; only scheduled meetings are included. The calendar is built from these sources and differs from the one used in the thesis, so that samples and estimates are not comparable with those reported there.
+
+The event window runs from fifteen minutes before to fifteen minutes after the release; the pre-event and post-event prices are the medians of the first and last five minutes. Each event is matched with at least three control windows at the same time of day in the preceding sessions, between 3.4 and 4.2 on average across the three classes, excluding event days and days with other scheduled releases. The control windows serve as a benchmark and do not enter the estimator: in absolute value, the covariance of stocks and the bond in the control windows is below 10\% of that in the event windows in every cell. Each event is assigned to a regime by the sign of the correlation between the daily returns of the equity and bond futures over the 63 preceding sessions, lagged by one session so that no information from the event day enters. In the negative regime bond prices tend to rise when equities fall. A cell is a pair of announcement class and regime.
+
+The sample has 543 windows on 467 days: 187 FOMC windows, 178 CPI releases and 178 employment releases (Table~\ref{tab:sample}; Table~\ref{tab:cov} gives the covariance matrices of the event windows, from which the estimates of the baseline can be recomputed). The same windows enter every estimate of Section~\ref{sec:results}, with and without the two-year future. The years of the zero lower bound, from 16 December 2008 to the announcement of 16 December 2015 and from 16 March 2020 to that of 16 March 2022, account for nearly half of each class. The negative regime is present in all sixteen years; the positive one is concentrated in time, 112 of its 120 windows falling in 2013 or in 2021--2025, so that a contrast between regimes is also a contrast between periods.
+
+\section{Results}\label{sec:results}
+
+\subsection{The sign and the identified sets}\label{sec:sets}
+
+Table~\ref{tab:sets} reports the six cells. No sign is determined: the smallest adjusted $p$-value is 0.118, at employment releases in the negative regime. Before the adjustment four cells reject $k = 0$ at 5\%: employment releases in the negative regime, where $\hat k$ is negative, and CPI and FOMC announcements in the negative regime and CPI releases in the positive one, where it is positive. Under the normal reference two cells would be determined, each with an adjusted $p$-value of 0.046; I take $t(G-1)$ as the reference because the normal overstates what seven to sixteen years can say. At FOMC announcements in the positive regime the interquartile-range standard error gives $t = 2.63$ against 1.13, because with eight years the resamples that draw the same extreme year several times inflate the standard deviation; the test rests on the more conservative of the two.
+
+\begin{table}[tbp]
+\centering
+\caption{The sign of $k$ and the identified set for $\beta^{*}$}\label{tab:sets}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Lrrrrrrrr@{}}
+\toprule
+Cell & Windows & Years & $\hat{\tilde\eta}$ & Identified set & $t(\hat k)$ & $p$ & Holm $p$ & Threshold\\
+\midrule
+NFP, negative & 138 & 16 & $-0.54$ & $[-2.91, -0.86]$ & $-2.61$ & 0.020 & 0.118 & 0.63\\
+CPI, negative & 143 & 16 & 0.45 & $[0.80, 3.97]$ & 2.27 & 0.038 & 0.155 & 0.60\\
+FOMC, negative & 142 & 16 & 0.32 & n.d. & 2.38 & 0.031 & 0.155 & 0.40\\
+CPI, positive & 35 & 7 & 0.71 & $[1.25, 2.47]$ & 2.67 & 0.037 & 0.155 & 1.03\\
+FOMC, positive & 45 & 8 & 0.63 & $[1.13, 2.83]$ & 1.13 & 0.297 & 0.297 & 2.03\\
+NFP, positive & 40 & 9 & 0.35 & $[0.54, 4.37]$ & 1.84 & 0.103 & 0.206 & 0.66\\
+\bottomrule
+\end{tabularx}
+\tabnote{Cells: announcement class (NFP: employment report) and correlation regime; 543 windows between June 2010 and December 2025. $\hat{\tilde\eta}$: correlation of the purged block, with its sign, from the symmetrised estimate. Identified set \eqref{eq:set} with the restricted estimate \eqref{eq:pepb}, to be read given the sign of $\hat k$; n.d.: not defined, because $\hat\pi_e^2 < 0$. $t(\hat k)$: test of $k = 0$ on the symmetrised estimate, from 2,000 bootstrap replications resampling calendar years, with the standard deviation of the replications multiplied by $\sqrt{G/(G-1)}$, $G$ being the number of years. $p$: from a $t$ distribution with $G - 1$ degrees of freedom. Holm $p$: adjusted for six cells. Threshold: smallest $|\tilde\eta|$ that would be rejected at the first step of the Holm procedure given the estimated standard error; at the unadjusted 5\% level the thresholds are 0.44, 0.42, 0.28, 0.65, 1.32 and 0.44. With the standard error from the interquartile range of the replications the $t$-statistics are $-2.66$, 2.29, 2.44, 2.51, 2.63 and 1.75. Under the normal reference the adjusted $p$-values are 0.046, 0.069, 0.069, 0.046, 0.260 and 0.131; without the factor $\sqrt{G/(G-1)}$ they are 0.099, 0.133, 0.133, 0.133, 0.268 and 0.173. All series follow the order of the rows.}
+\end{table}
+
+The last column of the table says how much the tests could have found. In the negative regime a purged correlation of 0.40 to 0.63 in absolute value would have been needed, against estimates of 0.32 to 0.54. At CPI and FOMC announcements in the positive regime the threshold exceeds one: with seven and eight years, and holding the standard error at its estimate, no purged correlation would have been determined. The absence of determined signs is therefore a statement about the sample as much as about the comovement.
+
+In absolute value the estimated sets differ in width more than in position (Figure~\ref{fig:sets}); they are to be read given the sign of $\hat k$. The scale factor $\sqrt{R_e/R_b}$, the part of $\beta^{*}$ that the data pin down, lies between about 1.5 and 1.8 where the set exists. The ratio of the two endpoints, computed before rounding, runs from 2.0 at CPI releases in the positive regime to 8.1 at employment releases in the same regime. At FOMC announcements in the negative regime the set is not defined: the estimated share of the variance of equity due to the rate-active source is negative, by an amount well within its sampling error (Table~\ref{tab:diag}), so the restricted estimate \eqref{eq:pepb} does not exist, although the symmetrised one, on which the sign test rests, does.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig/sets.pdf}
+\caption{Estimated identified sets for $\beta^{*}$ in the baseline, to be read given the sign of $\hat k$; no sign is determined at the 5\% level after the Holm adjustment. Panel (a): the six cells of Table~\ref{tab:sets}. Panel (b): employment releases in the negative regime, split by the years of the zero lower bound, a split chosen after earlier results had been seen (Table~\ref{tab:zlb}); the set for the other years extends to $-74.1$. n.d.: at FOMC announcements in the negative regime the set is not defined.}\label{fig:sets}
+\end{figure}
+
+\subsection{What the purging removes}\label{sec:raw}
+
+The exclusion restriction does not require the rate-active source to move stocks or the bond. If it does not, the purging is empty and $k$ is the raw covariance of the announcement window. Table~\ref{tab:raw} therefore sets the purged correlation beside two raw ones, that of the event windows and that of the control windows of the same events, and reports the share of the raw covariance that remains.
+
+\begin{table}[tbp]
+\centering
+\caption{Raw and purged comovement}\label{tab:raw}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Windows} & \multicolumn{4}{c}{Raw correlation of $r_e$ and $r_b$} & \multicolumn{2}{c}{Purged}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(l){8-9}
+Cell & Event & Control & Event & Control & Diff. & 95\% interval & $\hat{\tilde\eta}$ & $\hat k/\hat\sigma_{eb}$\\
+\midrule
+NFP, negative & 138 & 476 & $-0.52$ & $-0.24$ & $-0.28$ & $[-0.41, -0.09]$ & $-0.54$ & 0.89\\
+\quad zero lower bound & 73 & 230 & $-0.64$ & $-0.28$ & $-0.36$ & $[-0.53, -0.15]$ & $-0.64$ & 0.86\\
+\quad other years & 65 & 246 & $-0.13$ & $-0.19$ & 0.06 & $[-0.15, 0.24]$ & $-0.02$ & 0.09\\
+CPI, negative & 143 & 491 & 0.56 & $-0.25$ & 0.81 & $[0.54, 1.00]$ & 0.45 & 0.59\\
+FOMC, negative & 142 & 581 & 0.32 & $-0.32$ & 0.64 & $[0.47, 0.79]$ & 0.32 & 0.95\\
+CPI, positive & 35 & 126 & 0.90 & 0.40 & 0.50 & $[0.38, 1.04]$ & 0.71 & 0.26\\
+FOMC, positive & 45 & 196 & 0.77 & 0.13 & 0.64 & $[0.55, 0.77]$ & 0.63 & 0.52\\
+NFP, positive & 40 & 132 & 0.57 & 0.49 & 0.08 & $[-0.15, 0.29]$ & 0.35 & 0.36\\
+\bottomrule
+\end{tabularx}
+\tabnote{Raw correlation of the equity and bond returns in the event windows and in the control windows of the same events; Diff.: event less control, with a percentile interval from 2,000 bootstrap replications that resample calendar years, each event with its control windows. Purged: $\hat{\tilde\eta}$ as in Table~\ref{tab:sets}; $\hat k/\hat\sigma_{eb}$ is the purged over the raw covariance of the event windows, a point estimate. The intervals are not adjusted for multiplicity, and the comparison was chosen after estimates on an earlier version of the sample had been seen: the table is descriptive. The two indented rows split the first by the years of the zero lower bound (Section~\ref{sec:zlb}).}
+\end{table}
+
+The table is descriptive, and I read three things in it without resting a test on any. The regime does not fix the sign at the announcement: in the negative regime the control windows agree with the daily correlation that defines it ($-0.25$ and $-0.32$), yet at CPI and FOMC announcements the event-window correlation is positive (0.56 and 0.32). Among the six cells the purging removes most in the positive regime, between 48\% and 74\% of the raw covariance; these are the cells with seven to nine years. And at employment releases in the negative regime it removes 11\%, because there the rate-active source accounts for a quarter of the variance of the bond and for one per cent of that of equity (Table~\ref{tab:diag}). A correlation that is the same before and after the purging, as in several rows, does not mean that nothing was removed: covariance and residual variances fall together.
+
+\subsection{Employment releases and the zero lower bound}\label{sec:zlb}
+
+A contrast between regimes is also one between periods, and the thesis had found the negative sign at employment releases in the negative regime. I therefore split each cell by whether the release falls in the years of the zero lower bound. The split was chosen after those results; the Holm adjustment covers the eleven subcells that can be estimated, not the choice of the split (Table~\ref{tab:zlb} in Appendix~\ref{app:tables}).
+
+No sign is determined in the subcells either. The closest case is that of the 73 employment releases of the negative regime in the years of the zero lower bound, spread over nine years with between three and twelve releases each. There the purged covariance is negative, with $t = -3.76$ on eight degrees of freedom, an unadjusted $p$-value of 0.0055 and an adjusted one of 0.061; the purged correlation is $-0.64$, against a threshold of 0.66, and the estimated set is $[-2.62, -1.09]$. On which side of 5\% the adjusted value falls depends on choices that are all defensible. It is 0.044 without the factor $\sqrt{G/(G-1)}$, 0.059 with the interquartile-range standard error, 0.094 when the six cells and the eleven subcells are adjusted together, and 0.033 when the family is restricted to the six subcells that span nine years, a family that was not in the specification. I keep the specified value and read the case as moderate evidence from a split chosen after the fact. On the 65 releases of the same regime outside those years the purged correlation is $-0.02$, with $t = -0.10$.
+
+Two differences were specified in advance; neither is adjusted for multiplicity. The difference between the purged correlations inside and outside the zero lower bound is $-0.62$, with a standard error of 0.21 from resampling the sixteen years jointly ($t = -2.98$, $p = 0.009$). Outside the zero lower bound, the difference between the negative and the positive regime is $-0.52$ ($t = -1.90$, $p = 0.094$). Leaving out one year at a time, the purged correlation of the subcell stays between $-0.73$ and $-0.58$. In Table~\ref{tab:zlb} the purged correlation at employment releases is negative during the zero lower bound in both regimes and not outside it, though the positive-regime subcell has ten releases in three years: it is the period, more than the regime, that orders the sign.
+
+Two qualifications apply. In the subcell the rate-active source accounts for 3\% of the variance of equity, 25\% of that of the bond and 14\% of their covariance: the purged correlation is close to the raw one of Table~\ref{tab:raw} because numerator and denominator fall together, and the exclusion does remove part of the comovement. But in those years the second federal funds contract does not move in 66\% of the employment windows of the subcell, against 42\% in the others, and its standard deviation is 0.52 basis points against 1.61. What the exclusion removes is confined to the windows in which the near contracts move, and the excluded direction contains whatever the release does to the expected path of policy beyond three months. The employment cell of Table~\ref{tab:sets}, moreover, pools two structures, a purged correlation of $-0.64$ and one near zero. With loadings that differ between the two periods, $\beta^{*}$ is not a single ratio for the cell, and its set in Table~\ref{tab:sets} should not be read as one.
+
+\subsection{Extending the excluded block to two years}\label{sec:twoyear}
+
+A check on the first qualification adds the two-year Treasury note future to the excluded block, with its return taken with the opposite sign so that, like the federal funds contracts, it rises when rates rise; call it $z$. With three contracts the triads are pooled as a ratio of sums over the pairs of standardised contracts (equation \eqref{eq:pooled} in Appendix~\ref{app:tables}), which reduces to \eqref{eq:triads} with two. The extension adds an assumption: within the window the two-year contract loads only on the rate-active source, as the two federal funds contracts are assumed to do. Under it $\Sigma_{YF}$, now $2 \times 3$, has rank one, which amounts to two restrictions in all, the tetrad included. I test them jointly through the minors $\tau_{2z}$ and $\tau_{3z}$, whose vanishing implies that of $\tau$ when the column of $z$ is not zero, with a Wald statistic.\footnote{The minors are built as in \eqref{eq:tetrad} on the standardised contracts, the covariance of the pair comes from the replications that resample years, and $(G-2)W/(2(G-1))$ is referred to an $F(2, G-2)$ distribution. Of the four restrictions that Corollary~\ref{cor:width} counts with three contracts, the other two, on the covariances among the contracts, are not tested.}
+
+The assumption has a second testable consequence. If it holds, and if the baseline is correctly specified, the baseline and the extension estimate the same $k$, and their difference on the same resamples tests the two jointly. Table~\ref{tab:twoyear} reports both. The Wald test does not reject in any cell: the smallest adjusted $p$-value is 0.93, and in the CPI cell of the positive regime the unadjusted value is 0.155 with $F$ and 0.036 with $\chi^2(2)$. Nor does the paired difference, whose smallest adjusted $p$-value is 0.052, although it comes close and the pattern is regular: in the extension the purged covariance moves towards zero in all six cells, to between 25\% and 88\% of its value in the baseline, and the difference has $|t|$ above 2.3 in four of them. I apply to it the rule applied to the signs, and do not count it as a rejection. If it were one, several explanations would compete which the data do not separate: the two-year contract may respond to the excluded source, so that the extension purges too much; the two federal funds contracts may share noise or stale quotes, so that the baseline purges too little; the loadings may change within a cell, or the sources may be more than two. The two-year contract is at any rate relevant: its correlation with the third federal funds contract in the event windows lies between 0.56 and 0.90, and with the second between 0.22 and 0.78.
+
+No conclusion on the signs changes. In the extension no sign is determined in the six cells (smallest adjusted $p$-value 0.121) or in the subcells, where the employment releases of the zero lower bound have an adjusted $p$-value of 0.066. In that subcell the purged covariance goes from $-0.100$ to $-0.081$, a fall of 19\% in absolute value (paired $t = 1.53$), and the set becomes $[-3.08, -1.29]$. As fixed in advance, the baseline remains the reference and the extension a check on it.
+
+The two-year contract cannot serve at once as an excluded contract and as the further series that would identify $\beta^{*}$. The first use requires that it not respond to the excluded source; the second that it respond to it, with an idiosyncratic component uncorrelated with that of the ten-year contract, which is hard to defend for two Treasury futures. I therefore do not compute the ratio of purged covariances that the second use would give.
+
+\subsection{Specification}\label{sec:spec}
+
+With two contracts the tetrad \eqref{eq:tetrad} has a $t$-ratio between 0.35 and 1.60 in absolute value across the six cells, with $p$-values between 0.13 and 0.73 (Table~\ref{tab:diag}). A bootstrap test of rank one, which recentres each replication on the best rank-one approximation of the sample matrix, gives 0.034 at FOMC announcements in the negative regime, or 0.20 after the adjustment for six cells, and between 0.38 and 0.70 elsewhere; in the employment subcell of the zero lower bound it gives 0.047. This is absence of contrary evidence at best. At employment releases in the negative regime the rate-active source accounts for one per cent of the variance of equity, so the equity row of $\Sigma_{YF}$ is small and the test has little content. At FOMC announcements a departure is to be expected on prior grounds: \citet{GurkaynakSackSwanson2005} find two factors, target and path, in futures rates out to a year, and both can load on the second and third contracts, in proportions that depend on where the coming meetings fall within the contract months.
+
+The cell of FOMC announcements in the negative regime also shows how fragile the denominator of the triads can be. A single window, the statement of 18 September 2024, accounts for 51\% of the covariance between the two federal funds contracts; $\hat\pi_e^2 \leq 0$ in 52\% of the replications, and the restricted estimate is undefined in half of them. Without that statement the correlation between the two contracts falls from 0.81 to 0.69 and $\hat k$ is unchanged (0.0165 against 0.0166), so the sign test does not hinge on it, but the set remains undefined. More generally, the triads divide by the covariance of the two contracts, and diagonality of $\Psi$ attributes all of it to the rate-active source. If the two contracts share noise of their own, the divisor is too large and the purging too small.
+
+\section{Discussion and conclusion}\label{sec:disc}
+
+Taken at face value, the negative sign at employment releases in the years of the zero lower bound has a natural reading. \citet{BoydHuJagannathan2005} find that news of rising unemployment is good for stocks in expansions and bad in contractions, because information about interest rates dominates in the first case and information about dividends in the second. A release whose rate content dominates moves stock and bond prices in the same direction; one whose content about cash flows, or about risk premia, dominates can move them in opposite directions. With near-term rates pinned, the second case is the more plausible one, and the bond then responds either through the term premium or through a revision of the expected path of policy beyond the three months that the federal funds contracts cover. \citet{SwansonWilliams2014} find that one- and two-year Treasury yields remained responsive to macroeconomic news in 2008--2010 and became constrained only from late 2011, which leaves room for the second channel. The extension to two years neither supports nor excludes it: the purged covariance falls by a fifth, the difference is within sampling error in a subcell of nine years, and revisions beyond two years remain in the excluded direction.
+
+The broader result concerns the design. The exclusion has most bite where the rate-active source moves both assets, which among the six cells is above all the positive regime, and there the detection thresholds exceed one in two cells out of three. Where the years are sixteen, the second federal funds contract stays unchanged in more than half of the windows and the thresholds, though attainable, lie above the estimates. For these data the answer to the opening question is therefore mostly negative: net of the short end, as thirty-minute windows since 2010 can measure it, the sign of the stock--bond comovement at announcements is not determined, and the closest case is moderate evidence from a split chosen after the fact. What is identified in population is the covariance generated by the excluded direction, with its sign, and a Frisch set for the ratio of its effects on stocks and on the bond, whose width does not depend on the number of short-rate contracts.
+
+What would change the answer follows from the analysis. The standard errors rest on years, so intraday data before 2010 would help every cell, though not the zero lower bound, which has no counterpart in US data before December 2008. A further series that responds to the excluded source, with an idiosyncratic component uncorrelated with the others, would identify $\beta^{*}$ as a ratio of two purged covariances. And the higher moments of the returns can identify what second moments leave undetermined when the sources are independent and non-Gaussian.
+
+\newpage
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem[Anderson and Rubin(1956)]{AndersonRubin1956} Anderson, T.~W., and H.~Rubin (1956). Statistical inference in factor analysis. In J.~Neyman (ed.), \textit{Proceedings of the Third Berkeley Symposium on Mathematical Statistics and Probability}, Vol.~5, 111--150. Berkeley: University of California Press.
+\bibitem[Bacchiocchi et~al.(2024)]{BacchiocchiBastianinKitagawaMirto2024} Bacchiocchi, E., A.~Bastianin, T.~Kitagawa, and E.~Mirto (2024). Partially identified heteroskedastic SVARs. arXiv:2403.06879.
+\bibitem[Baele et~al.(2010)]{BaeleBekaertInghelbrecht2010} Baele, L., G.~Bekaert, and K.~Inghelbrecht (2010). The determinants of stock and bond return comovements. \textit{Review of Financial Studies} 23(6), 2374--2428.
+\bibitem[Boehm and Kroner(2024)]{BoehmKroner2024} Boehm, C.~E., and T.~N. Kroner (2024). Monetary policy without moving interest rates: The Fed non-yield shock. NBER Working Paper 32636, revised September 2025.
+\bibitem[Boyd et~al.(2005)]{BoydHuJagannathan2005} Boyd, J.~H., J.~Hu, and R.~Jagannathan (2005). The stock market's reaction to unemployment news: Why bad news is usually good for stocks. \textit{Journal of Finance} 60(2), 649--672.
+\bibitem[Cameron et~al.(2008)]{CameronGelbachMiller2008} Cameron, A.~C., J.~B. Gelbach, and D.~L. Miller (2008). Bootstrap-based improvements for inference with clustered errors. \textit{Review of Economics and Statistics} 90(3), 414--427.
+\bibitem[Campbell et~al.(2020)]{CampbellPfluegerViceira2020} Campbell, J.~Y., C.~Pflueger, and L.~M. Viceira (2020). Macroeconomic drivers of bond and equity risks. \textit{Journal of Political Economy} 128(8), 3148--3185.
+\bibitem[Cie\'slak and Pang(2021)]{CieslakPang2021} Cie\'slak, A., and H.~Pang (2021). Common shocks in stocks and bonds. \textit{Journal of Financial Economics} 142(2), 880--904.
+\bibitem[Cie\'slak and Schrimpf(2019)]{CieslakSchrimpf2019} Cie\'slak, A., and A.~Schrimpf (2019). Non-monetary news in central bank communication. \textit{Journal of International Economics} 118, 293--315.
+\bibitem[Duffee(2023)]{Duffee2023} Duffee, G.~R. (2023). Macroeconomic news and stock--bond comovement. \textit{Review of Finance} 27(5), 1859--1882.
+\bibitem[Erickson and Whited(2002)]{EricksonWhited2002} Erickson, T., and T.~M. Whited (2002). Two-step GMM estimation of the errors-in-variables model using high-order moments. \textit{Econometric Theory} 18(3), 776--799.
+\bibitem[Frisch(1934)]{Frisch1934} Frisch, R. (1934). \textit{Statistical Confluence Analysis by Means of Complete Regression Systems}. Oslo: Universitetets {\O}konomiske Institutt.
+\bibitem[G\"urkaynak et~al.(2020)]{GurkaynakKisacikogluWright2020} G\"urkaynak, R.~S., B.~K{\i}sac{\i}ko\u{g}lu, and J.~H. Wright (2020). Missing events in event studies: Identifying the effects of partially measured news surprises. \textit{American Economic Review} 110(12), 3871--3912.
+\bibitem[G\"urkaynak et~al.(2005)]{GurkaynakSackSwanson2005} G\"urkaynak, R.~S., B.~Sack, and E.~T. Swanson (2005). Do actions speak louder than words? The response of asset prices to monetary policy actions and statements. \textit{International Journal of Central Banking} 1(1), 55--93.
+\bibitem[Holm(1979)]{Holm1979} Holm, S. (1979). A simple sequentially rejective multiple test procedure. \textit{Scandinavian Journal of Statistics} 6(2), 65--70.
+\bibitem[Ibragimov and M\"uller(2010)]{IbragimovMuller2010} Ibragimov, R., and U.~K. M\"uller (2010). $t$-statistic based correlation and heterogeneity robust inference. \textit{Journal of Business \& Economic Statistics} 28(4), 453--468.
+\bibitem[Imbens and Manski(2004)]{ImbensManski2004} Imbens, G.~W., and C.~F. Manski (2004). Confidence intervals for partially identified parameters. \textit{Econometrica} 72(6), 1845--1857.
+\bibitem[Jaroci\'nski and Karadi(2020)]{JarocinskiKaradi2020} Jaroci\'nski, M., and P.~Karadi (2020). Deconstructing monetary policy surprises: The role of information shocks. \textit{American Economic Journal: Macroeconomics} 12(2), 1--43.
+\bibitem[Klepper and Leamer(1984)]{KlepperLeamer1984} Klepper, S., and E.~E. Leamer (1984). Consistent sets of estimates for regressions with errors in all variables. \textit{Econometrica} 52(1), 163--183.
+\bibitem[Kroencke et~al.(2021)]{KroenckeSchmelingSchrimpf2021} Kroencke, T.~A., M.~Schmeling, and A.~Schrimpf (2021). The FOMC risk shift. \textit{Journal of Monetary Economics} 120, 21--39.
+\bibitem[Li et~al.(2024)]{LiTodorovZhang2024} Li, J., V.~Todorov, and Q.~Zhang (2024). Testing the dimensionality of policy shocks. \textit{Review of Economics and Statistics} 106(2), 470--482.
+\bibitem[Nagel and Xu(2024)]{NagelXu2024} Nagel, S., and Z.~Xu (2024). Movements in yields, not the equity premium: Bernanke--Kuttner redux. NBER Working Paper 32884.
+\bibitem[Reiers{\o}l(1950)]{Reiersol1950} Reiers{\o}l, O. (1950). Identifiability of a linear relation between variables which are subject to error. \textit{Econometrica} 18(4), 375--389.
+\bibitem[Rigobon(2003)]{Rigobon2003} Rigobon, R. (2003). Identification through heteroskedasticity. \textit{Review of Economics and Statistics} 85(4), 777--792.
+\bibitem[Rigobon and Sack(2004)]{RigobonSack2004} Rigobon, R., and B.~Sack (2004). The impact of monetary policy on asset prices. \textit{Journal of Monetary Economics} 51(8), 1553--1575.
+\bibitem[Shiller and Beltratti(1992)]{ShillerBeltratti1992} Shiller, R.~J., and A.~E. Beltratti (1992). Stock prices and bond yields: Can their comovements be explained in terms of present value models? \textit{Journal of Monetary Economics} 30(1), 25--46.
+\bibitem[Spearman(1904)]{Spearman1904} Spearman, C. (1904). ``General intelligence,'' objectively determined and measured. \textit{American Journal of Psychology} 15(2), 201--292.
+\bibitem[Swanson and Williams(2014)]{SwansonWilliams2014} Swanson, E.~T., and J.~C. Williams (2014). Measuring the effect of the zero lower bound on medium- and longer-term interest rates. \textit{American Economic Review} 104(10), 3154--3185.
+\end{thebibliography}
+
+\newpage
+\appendix
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+\section{Proofs}\label{app:proofs}
+\setcounter{equation}{0}
+
+\paragraph{Triads.} With $\Omega$ as in Section~\ref{sec:exclusion} and $a$ having zero loading on $F$, for two contracts $i \neq j$ of the block $F$ and $y \in Y$,
+\begin{equation}
+\sigma_{ij} = \delta\, q_i q_j, \qquad \sigma_{y i} = q_i h_y,
+\end{equation}
+the first because $a$ does not load on $F$ and $\Psi$ is diagonal, the second because $u_y$ and $u_i$ are uncorrelated. Equations \eqref{eq:triads} follow by taking products and ratios, and under \eqref{eq:rank} the two terms in the numerator of $\overline{\pi_e \pi_b}$ are both equal to $q_i q_j h_e h_b$, which gives \eqref{eq:pepb}. The matrix $\Sigma_{YY} - h h^{T}/\delta$ is the Schur complement of $\delta$ in the covariance matrix of $x_Y$ and the rate-active source, that is, the covariance of $x_Y$ net of its linear projection on that source, which gives \eqref{eq:purged}.
+
+\paragraph{Proof of Proposition~\ref{prop:deficiency}.} The normalisation $\Omega = I$ is admissible: for any positive definite $\Omega$ there is an upper triangular $L$ with $L L^{T} = \Omega$, and $AL$ keeps the zero pattern of $a$ in its first column. The orthogonal transformations that preserve that pattern are $\operatorname{diag}(\pm1, \pm1)$, which a sign convention removes. The parameter vector has $6 + 2d_F$ elements against $\tfrac12(d_F+2)(d_F+3)$ moments. With $\Omega = I$ one has $\gamma = 0$ and $\delta = 1$, hence $h_y = m_y$, and the moments that involve $F$,
+\begin{equation}
+\sigma_{ij} = q_i q_j, \qquad \sigma_{y i} = q_i m_y, \qquad \sigma_{ii} = q_i^2 + \psi_i,
+\end{equation}
+depend on the $2 + 2d_F$ parameters $m_e$, $m_b$, $q$ and the idiosyncratic variances of $F$, and not on $(a_e, a_b, \psi_e, \psi_b)$. Their Jacobian with respect to those parameters has full column rank. Take a direction in its null space, a pair $i \neq j$ with $q_i q_j \neq 0$ and a $y$ with $m_y \neq 0$: the differentials of $q_i m_y$ and $q_j m_y$ give $\dd q_i/q_i = \dd q_j/q_j = -\dd m_y/m_y$, and that of $q_i q_j$ makes the common value zero; the remaining cross-moments then give $\dd m = 0$ and $\dd q = 0$, and the variances $\dd\psi_i = 0$. The Jacobian of all the moments is therefore block triangular, and its rank is $2 + 2d_F$ plus the rank of the block of the three moments of $Y$,
+\begin{equation}
+\sigma_{ee} = a_e^2 + m_e^2 + \psi_e, \qquad \sigma_{bb} = a_b^2 + m_b^2 + \psi_b, \qquad \sigma_{eb} = a_e a_b + m_e m_b,
+\end{equation}
+with respect to $(a_e, a_b, \psi_e, \psi_b)$. The rows of that block are $(2a_e, 0, 1, 0)$, $(0, 2a_b, 0, 1)$ and $(a_b, a_e, 0, 0)$; it has rank three, and its null direction is proportional to $(a_e, -a_b, -2a_e^2, 2a_b^2)$. Along that direction $\dd\log\beta^{*} = \dd a_e/a_e - \dd a_b/a_b = 2$, so $\beta^{*}$ is not locally identified. The rank of the whole Jacobian is $5 + 2d_F$, one less than the number of parameters, whatever $d_F$, which proves Corollary~\ref{cor:width}. The count concerns equality restrictions: the model also implies the inequalities $\pi_y^2 \geq 0$, $R_e \geq 0$, $R_b \geq 0$ and $\eta \leq 1$, which a sample can violate.
+
+\paragraph{The identified set.} The Jacobian gives a local statement; the set gives the global one. Let $k \neq 0$ and set $v \equiv \kappa a_e^2$. From \eqref{eq:purged}, $\kappa a_b^2 = k^2/v$ and $\beta^{*} = v/k$, while $\psi_e = R_e - v \geq 0$ and $\psi_b = R_b - k^2/v \geq 0$ give $k^2/R_b \leq v \leq R_e$, which is \eqref{eq:set}. For any admissible $v$, the choice $\gamma = 0$, $\alpha = \kappa = 1$, $a_e = \sqrt{v}$, $a_b = k/\sqrt{v}$, $\psi_e = R_e - v$, $\psi_b = R_b - k^2/v$, with $\delta$, $q$, $m_Y = h/\delta$ and the idiosyncratic variances of $F$ unchanged, reproduces $\Sigma_{YY}$, $\Sigma_{YF}$ and $\Sigma_{FF}$ with non-negative idiosyncratic variances, so the set is sharp. If $k = 0$ then $a_e a_b = 0$, and $\beta^{*}$ is zero or not defined.
+
+\paragraph{The tetrad.} With $\lambda_1 \equiv \sigma_{e f_2}\sigma_{b f_3}$ and $\lambda_2 \equiv \sigma_{e f_3}\sigma_{b f_2}$, $\overline{\pi_e \pi_b} = (\lambda_1 + \lambda_2)/(2\sigma_{f_2 f_3})$ and $\pi_e^2 \pi_b^2 = \lambda_1 \lambda_2/\sigma_{f_2 f_3}^2$. When $\lambda_1 \lambda_2 > 0$ the ratio of the symmetrised to the restricted estimate is $(\lambda_1 + \lambda_2)/(2\sqrt{\lambda_1\lambda_2})$ up to sign, which by the inequality between arithmetic and geometric means is at least one in absolute value, with equality if and only if $\lambda_1 = \lambda_2$, that is, $\tau = 0$ in \eqref{eq:tetrad}. Because the ratio is bounded below, the tetrad and not the ratio is the statistic to test.
+
+\section{The pooled estimator and further tables}\label{app:tables}
+\setcounter{equation}{0}
+\renewcommand{\thetable}{B\arabic{table}}
+\setcounter{table}{0}
+
+With three contracts the triads \eqref{eq:triads} give three estimates of each product, one for each pair. I combine them as a ratio of sums over the pairs, after standardising each contract by its standard deviation:
+\begin{equation}\label{eq:pooled}
+\pi_y^2 = \frac{\sum_{i<j} c_{yi}\, c_{yj}}{\sum_{i<j} \rho_{ij}}, \qquad
+\overline{\pi_e \pi_b} = \frac{\sum_{i<j} \left(c_{ei}\, c_{bj} + c_{ej}\, c_{bi}\right)}{2 \sum_{i<j} \rho_{ij}}, \qquad
+c_{yi} = \frac{\sigma_{y i}}{\sqrt{\sigma_{ii}}},
+\end{equation}
+where $\rho_{ij}$ is the correlation of contracts $i$ and $j$, and sample moments replace population ones. With two contracts the expressions reduce exactly to \eqref{eq:triads}, since each triad is invariant to the scale of the contracts. With three, each pair is weighted by its correlation, so that a pair whose contracts hardly comove carries little weight.
+
+\begin{table}[!htbp]
+\centering
+\caption{Sample}\label{tab:sample}
+\small
+\begin{tabularx}{\linewidth}{@{}Lrrr@{}}
+\toprule
+ & FOMC & CPI & NFP\\
+\midrule
+Events in the calendar, 2010--2025 & 214 & 191 & 191\\
+\quad without a regime (first 63 sessions of the sample) & 2 & 3 & 3\\
+\quad with a regime label that is not robust & 0 & 0 & 1\\
+\quad with a missing price in the window & 24 & 8 & 5\\
+\quad before 6 June 2010 or without the two-year future & 1 & 2 & 4\\
+Sample & 187 & 178 & 178\\
+\quad negative regime / positive regime & 142 / 45 & 143 / 35 & 138 / 40\\
+\quad in the years of the zero lower bound & 91 & 84 & 83\\
+Control windows of the events in the sample & 777 & 617 & 608\\
+\bottomrule
+\end{tabularx}
+\tabnote{NFP: employment report. FOMC: 127 statements and 87 press conferences in the calendar, 111 and 76 in the sample; on 76 days both windows enter, as separate events. A price is missing when any of the equity future, the bond future and the second and third federal funds futures has no quote at an edge of the window. Regime labels are those of the thesis for the days it covers; for the other days the label is recomputed with the same rule, and the event is left out if the label changes when days with anomalous daily returns are removed from the rolling correlation, which happens once (employment release of 2 July 2020). The two-year future has no quote in the window of the employment release of 3 October 2014. Zero lower bound: lower end of the target range at zero before the release.}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{What a rate component built from the short end captures}\label{tab:trunc}
+\small
+\begin{tabularx}{\linewidth}{@{}Lrrr@{}}
+\toprule
+ & FOMC & CPI & NFP\\
+\midrule
+Estimated equity response, $b_e$ & $-8.01$ & $-20.72$ & $-2.13$\\
+\quad 95\% interval & $[-13.0, -4.1]$ & $[-28.9, -15.7]$ & $[-7.0, 1.5]$\\
+Subtracted by the construction, tail set to zero & $-1.73$ & $-1.55$ & $-1.60$\\
+Share of the estimated response captured & 0.22 & 0.07 & n.d.\\
+\bottomrule
+\end{tabularx}
+\tabnote{$b_e$: response of the equity log price, in percentage points, to one percentage point of change in the rate implied by the third federal funds contract, estimated by heteroskedasticity on the event windows of the sample against their control windows, both regimes pooled; intervals from 1,000 bootstrap replications resampling events together with their control windows. The estimator is subject to the objection of Section~\ref{sec:problem}: if the idiosyncratic variance of the contract also rises in event windows, $b_e$ is attenuated and the shares are upper bounds. The construction is the discounted sum of forward-rate changes observed on the federal funds futures, with the unobserved tail set to zero, computed as in the thesis (code in the replication files). n.d.: not defined, the estimated response being indistinguishable from zero.}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Inside and outside the years of the zero lower bound}\label{tab:zlb}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}Lrrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{Zero lower bound} & \multicolumn{5}{c}{Other years}\\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+Cell & Windows & Years & $\hat{\tilde\eta}$ & $t(\hat k)$ & Holm $p$ & Windows & Years & $\hat{\tilde\eta}$ & $t(\hat k)$ & Holm $p$\\
+\midrule
+NFP, negative & 73 & 9 & $-0.64$ & $-3.76$ & 0.061 & 65 & 9 & $-0.02$ & $-0.10$ & 1.000\\
+CPI, negative & 73 & 9 & 0.14 & 0.31 & 1.000 & 70 & 9 & 0.62 & 2.46 & 0.394\\
+FOMC, negative & 75 & 9 & 0.25 & 1.11 & 1.000 & 67 & 9 & 0.41 & 2.44 & 0.394\\
+CPI, positive & 11 & 3 & n.d. & n.d. &  & 24 & 4 & 0.73 & 2.87 & 0.513\\
+FOMC, positive & 16 & 3 & 0.75 & 1.92 & 0.976 & 29 & 5 & 0.69 & 0.76 & 1.000\\
+NFP, positive & 10 & 3 & $-0.93$ & $-2.85$ & 0.732 & 30 & 6 & 0.50 & 1.87 & 0.732\\
+\bottomrule
+\end{tabularx}
+\tabnote{Baseline. The split was chosen after earlier results had been seen. $\hat{\tilde\eta}$, $t(\hat k)$ and the reference distribution as in Table~\ref{tab:sets}, with years resampled within the subcell. Holm $p$: adjusted for the eleven subcells that can be estimated (at least six windows, three years and a second federal funds contract that is not constant). n.d.: the second federal funds contract does not move in any window of the subcell. For the employment releases of the negative regime in the years of the zero lower bound the adjusted value is 0.044 without the factor $\sqrt{G/(G-1)}$, 0.059 with the interquartile-range standard error, 0.094 when the six cells and the eleven subcells are adjusted together, 0.033 when the family is restricted to the six subcells with nine years (not in the specification), and 0.066 in the extension of Section~\ref{sec:twoyear}.}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Extending the excluded block to the two-year note future}\label{tab:twoyear}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}Lrrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Baseline} & \multicolumn{3}{c}{Extension} & \multicolumn{3}{c}{Difference} & Wald\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(l){11-11}
+Cell & $\hat k$ & $t$ & Holm $p$ & $\hat k$ & $t$ & Holm $p$ & $\Delta\hat k$ & $t$ & Holm $p$ & $p$\\
+\midrule
+NFP, negative & $-0.0578$ & $-2.61$ & 0.118 & $-0.0509$ & $-2.60$ & 0.121 & 0.0069 & 1.96 & 0.171 & 0.573\\
+CPI, negative & 0.0143 & 2.27 & 0.155 & 0.0085 & 1.80 & 0.461 & $-0.0058$ & $-2.93$ & 0.052 & 0.609\\
+FOMC, negative & 0.0166 & 2.38 & 0.155 & 0.0096 & 1.80 & 0.461 & $-0.0070$ & $-2.64$ & 0.074 & 0.284\\
+CPI, positive & 0.1385 & 2.67 & 0.155 & 0.0352 & 1.78 & 0.461 & $-0.1033$ & $-2.35$ & 0.171 & 0.155\\
+FOMC, positive & 0.0392 & 1.13 & 0.297 & 0.0200 & 1.85 & 0.461 & $-0.0192$ & $-0.60$ & 0.566 & 0.374\\
+NFP, positive & 0.0439 & 1.84 & 0.206 & 0.0207 & 1.01 & 0.461 & $-0.0232$ & $-3.45$ & 0.052 & 0.394\\
+\bottomrule
+\end{tabularx}
+\tabnote{$\hat k$: purged covariance with the symmetrised estimate, in squared per cent. Baseline: excluded block with the second and third federal funds contracts. Extension: the two-year note future is added, with equation \eqref{eq:pooled}. $t$ and Holm $p$ as in Table~\ref{tab:sets}. Difference: extension less baseline on the same 2,000 resamples of calendar years, with the same correction and reference distribution, adjusted for six cells. Wald: test of $\tau_{2z} = \tau_{3z} = 0$ referred to $F(2, G-2)$, not adjusted; adjusted for six cells, the smallest value is 0.93.}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Diagnostics}\label{tab:diag}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}Lrrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Equity share} & \multicolumn{2}{c}{Bond share} & & \multicolumn{2}{c}{Unmoved (\%)} & \multicolumn{2}{c}{Tetrad} & Rank\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(l){11-11}
+Cell & Est. & 95\% int. & Est. & 95\% int. & $\hat\rho_{23}$ & $f_2$ & $f_3$ & $t$ & $p$ & $p$\\
+\midrule
+NFP, negative & 0.01 & $[0.00, 0.04]$ & 0.26 & $[0.15, 0.41]$ & 0.94 & 54 & 46 & $-0.35$ & 0.73 & 0.70\\
+\quad zero lower bound & 0.03 & $[-0.01, 0.18]$ & 0.25 & $[0.14, 0.41]$ & 0.87 & 66 & 59 & $-0.86$ & 0.41 & 0.05\\
+\quad other years & 0.02 & $[-0.00, 0.11]$ & 0.55 & $[0.35, 0.71]$ & 0.95 & 42 & 31 & 0.97 & 0.36 & 0.19\\
+CPI, negative & 0.15 & $[0.01, 0.33]$ & 0.34 & $[0.20, 0.48]$ & 0.87 & 70 & 57 & $-0.79$ & 0.44 & 0.38\\
+FOMC, negative & $-0.00$ & $[-0.03, 0.03]$ & 0.07 & $[0.00, 0.25]$ & 0.81 & 57 & 46 & $-1.60$ & 0.13 & 0.03\\
+CPI, positive & 0.72 & $[0.14, 0.77]$ & 0.60 & $[0.48, 0.78]$ & 0.94 & 49 & 31 & 0.74 & 0.49 & 0.59\\
+FOMC, positive & 0.41 & $[0.10, 0.59]$ & 0.33 & $[0.21, 0.92]$ & 0.63 & 56 & 27 & $-0.57$ & 0.58 & 0.43\\
+NFP, positive & 0.23 & $[0.00, 0.79]$ & 0.56 & $[0.22, 0.79]$ & 0.93 & 33 & 20 & 0.41 & 0.69 & 0.61\\
+\bottomrule
+\end{tabularx}
+\tabnote{Shares: $\hat\pi_y^2/\hat\sigma_{yy}$, the part of the variance of each return attributed to the rate-active source, estimated without imposing non-negativity; percentile intervals. $\hat\rho_{23}$: correlation between the second and third federal funds contracts, $f_2$ and $f_3$, in the event windows. Unmoved: percentage of event windows in which the contract does not change; for the two-year note future the percentages are, in the order of the rows, 6, 10, 2, 9, 8, 3, 2 and 3. Tetrad: $t$-ratio of $\hat\tau$ in \eqref{eq:tetrad}, with the standard error multiplied by $\sqrt{G/(G-1)}$, and its $p$-value from $t(G-1)$. Rank: $p$-value of a different statistic, the square of the second singular value of $\hat\Sigma_{YF}$, in a bootstrap that recentres each replication on the best rank-one approximation of the sample matrix; it is not adjusted for multiplicity. All from 2,000 replications resampling calendar years; the rows of the zero lower bound belong to a split chosen after earlier results had been seen.}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Covariance matrices of the event windows}\label{tab:cov}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}Lrrrrrrrrrr@{}}
+\toprule
+Cell & $\hat\sigma_{ee}$ & $\hat\sigma_{bb}$ & $\hat\sigma_{eb}$ & $\hat\sigma_{e f_2}$ & $\hat\sigma_{e f_3}$ & $\hat\sigma_{b f_2}$ & $\hat\sigma_{b f_3}$ & $\hat\sigma_{f_2 f_2}$ & $\hat\sigma_{f_3 f_3}$ & $\hat\sigma_{f_2 f_3}$\\
+\midrule
+NFP, negative & 0.170 & 0.091 & $-0.065$ & 0.052 & 0.084 & $-0.163$ & $-0.288$ & 1.36 & 3.18 & 1.96\\
+\quad zero lower bound & 0.272 & 0.124 & $-0.117$ & 0.057 & 0.056 & $-0.082$ & $-0.151$ & 0.27 & 0.74 & 0.39\\
+\quad other years & 0.058 & 0.054 & $-0.007$ & 0.046 & 0.111 & $-0.255$ & $-0.441$ & 2.61 & 5.94 & 3.75\\
+CPI, negative & 0.067 & 0.027 & 0.024 & $-0.063$ & $-0.140$ & $-0.065$ & $-0.126$ & 0.64 & 1.56 & 0.87\\
+FOMC, negative & 0.099 & 0.030 & 0.017 & 0.002 & $-0.095$ & $-0.030$ & $-0.108$ & 1.66 & 2.07 & 1.50\\
+CPI, positive & 1.232 & 0.279 & 0.526 & $-1.885$ & $-4.071$ & $-0.807$ & $-1.805$ & 4.61 & 18.35 & 8.62\\
+FOMC, positive & 0.187 & 0.052 & 0.076 & $-0.162$ & $-0.474$ & $-0.082$ & $-0.217$ & 0.75 & 3.45 & 1.02\\
+NFP, positive & 0.251 & 0.184 & 0.122 & $-0.342$ & $-0.754$ & $-0.440$ & $-1.031$ & 2.32 & 9.66 & 4.40\\
+\bottomrule
+\end{tabularx}
+\tabnote{Sample covariances of the event windows. Returns of the equity future ($e$) and of the ten-year note future ($b$) in per cent; changes in the rates implied by the second and third federal funds contracts ($f_2$, $f_3$) in basis points. The estimates of the baseline in Tables~\ref{tab:sets} and~\ref{tab:raw} can be recomputed from each row with \eqref{eq:triads}--\eqref{eq:set}, up to rounding.}
+\end{table}
+
+\end{document}

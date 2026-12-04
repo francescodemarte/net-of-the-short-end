@@ -1,0 +1,65 @@
+{
+  "four_series": 550,
+  "five_series": 543,
+  "lost_without_ZT": [
+    {
+      "type": "FOMC",
+      "center": "2010-04-28 18:15:00+00:00",
+      "regime": "neg"
+    },
+    {
+      "type": "NFP",
+      "center": "2010-04-02 12:30:00+00:00",
+      "regime": "neg"
+    },
+    {
+      "type": "NFP",
+      "center": "2010-05-07 12:30:00+00:00",
+      "regime": "neg"
+    },
+    {
+      "type": "NFP",
+      "center": "2010-06-04 12:30:00+00:00",
+      "regime": "neg"
+    },
+    {
+      "type": "NFP",
+      "center": "2014-10-03 12:30:00+00:00",
+      "regime": "neg"
+    },
+    {
+      "type": "CPI",
+      "center": "2010-04-14 12:30:00+00:00",
+      "regime": "neg"
+    },
+    {
+      "type": "CPI",
+      "center": "2010-05-19 12:30:00+00:00",
+      "regime": "neg"
+    }
+  ],
+  "FOMC": {
+    "N": 187,
+    "neg": 142,
+    "pos": 45,
+    "zlb": 91,
+    "years": 16,
+    "controls": 777
+  },
+  "CPI": {
+    "N": 178,
+    "neg": 143,
+    "pos": 35,
+    "zlb": 84,
+    "years": 16,
+    "controls": 617
+  },
+  "NFP": {
+    "N": 178,
+    "neg": 138,
+    "pos": 40,
+    "zlb": 83,
+    "years": 16,
+    "controls": 608
+  }
+}
