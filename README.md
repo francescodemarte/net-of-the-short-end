@@ -87,7 +87,7 @@ Seeds are fixed in `src/core.py`. The order of the rows in `data/calendar/fomc_c
 ```
 pip install -r requirements.txt
 ```
-Python 3.13; Jupyter to run the notebooks.
+Python 3.13. The notebooks add the repository root to the path, so they run from `notebooks/` on any machine.
 
 ## Author
 Francesco De Marte — Economics & Finance, Università Bocconi
