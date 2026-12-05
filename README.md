@@ -7,7 +7,7 @@ Replication files for *Net of the Short End: Identifying Stock–Bond Comovement
 - **No sign is determined.** After the Holm adjustment the smallest *p*-value for a zero purged covariance is 0.118 in the six cells and 0.061 in the eleven subcells that can be estimated when each cell is split at the zero lower bound.
 - **Closest case:** employment releases in the negative regime during the zero lower bound (73 releases over nine years). Purged correlation −0.64, *t* = −3.76 on eight degrees of freedom, unadjusted *p* = 0.0055, set for β\* of [−2.62, −1.09]. Outside those years the purged correlation is −0.02. The split was chosen after earlier results had been seen.
 - **Inside against outside the zero lower bound:** the purged correlations differ by −0.62 (standard error 0.21, *p* = 0.009, not adjusted).
-- **What the data could detect:** given the estimated standard errors, a purged correlation of 0.40 to 0.66 in absolute value would be needed to determine a sign in four cells, and more than one, which is impossible, in two of the three positive-regime cells.
+- **What the data could detect:** given the estimated standard errors, and depending on the step of the Holm procedure at which a cell is tested, a purged correlation of 0.28 to 0.66 in absolute value would be needed to determine a sign in four cells, 0.65 to 1.03 in a fifth, and more than one, which is impossible, in the sixth even without the adjustment.
 - **Width of the sets:** where a set is defined, its endpoints differ by a factor of 2 to 8.
 
 ## Methodology
