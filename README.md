@@ -1,6 +1,6 @@
 # Net of the Short End
 
-Replication files for *Net of the Short End: Identifying Stock–Bond Comovement by Exclusion at Macroeconomic Announcements* (Francesco De Marte, working paper, December 2026): the comovement of stocks and bonds at macroeconomic announcements net of the source that moves short-rate futures, and how much sixteen years of intraday data can say about it.
+Replication files for *Net of the Short End: What Exclusion Identifies about Stock–Bond Comovement at Macroeconomic Announcements* (Francesco De Marte, working paper, December 2026): the comovement of stocks and bonds at macroeconomic announcements net of the source that moves short-rate futures, and how much sixteen years of intraday data can say about it.
 
 ## Key Results
 - **Sample:** 543 announcement windows between 2010 and 2025 (187 FOMC, 178 CPI, 178 employment reports), in six cells by class of announcement and by the sign of the stock–bond correlation over the preceding quarter.
